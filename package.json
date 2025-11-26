@@ -1,0 +1,23 @@
+{
+  "name": "zkp-project",
+  "version": "1.0.0",
+  "description": "zk proof for age verification",
+  "homepage": "https://github.com/justAbhinav/zk-age-proof#readme",
+  "bugs": {
+    "url": "https://github.com/justAbhinav/zk-age-proof/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/justAbhinav/zk-age-proof.git"
+  },
+  "license": "ISC",
+  "author": "abhinav singh",
+  "type": "commonjs",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
