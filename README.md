@@ -75,8 +75,8 @@ e(A, B) = e(α, β) + e(L̄, γ) + e(C, δ)
 
 | Property | Meaning | How Groth16 Achieves It |
 |----------|---------|------------------------|
-| *Completeness* | Honest provers always succeed | Algebraic correctness of pairings[web:88] |
-| *Soundness* | Liars cannot forge proofs | Secret parameters destroyed (Schwartz-Zippel)[web:114] |
+| *Completeness* | Honest provers always succeed | Algebraic correctness of pairings. |
+| *Soundness* | Liars cannot forge proofs | Secret parameters destroyed (Schwartz-Zippel) |
 | *Zero-Knowledge* | No info leaks beyond statement | Random r, s blinds witness in proof |
 
 *Proof Size:* 3 elliptic curve points
