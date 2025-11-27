@@ -5,7 +5,7 @@
 [![Picus](https://img.shields.io/badge/Picus-Verified-orange)](https://veridise.com/picus)
 [![Groth16](https://img.shields.io/badge/Protocol-Groth16-purple)](https://docs.pantherprotocol.io/docs/learn/cryptographic-primitives/zk-snarks/groth16)
 
-*Prove you're over 18 or from a specific country without revealing your date of birth or passport details.* This project implements a complete zero-knowledge proof (ZKP) system using Circom, SnarkJS, and Picus as required by the academic project specifications.[web:88][web:114]
+*Prove you're over 18 or from a specific country without revealing your date of birth or passport details.* This project implements a complete zero-knowledge proof (ZKP) system using Circom, SnarkJS, and Picus as required by the academic project specifications.
 
 ## 🎯 Project Overview
 
