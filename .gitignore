@@ -1,0 +1,27 @@
+# Node.js
+node_modules/
+npm-debug.log
+yarn-error.log
+.env
+
+# Circom / SnarkJS Artifacts
+# build/
+# keys/
+# proofs/
+# verification/
+# *.r1cs
+# *.sym
+# *.ptau
+# *.zkey
+# *.wtns
+# *.wasm
+# powersOfTau28_hez_final_*.ptau
+
+# Inputs (optional, depending on if they contain sensitive data)
+# inputs/
+
+# IDEs and System
+.DS_Store
+.vscode/
+.idea/
+*.swp

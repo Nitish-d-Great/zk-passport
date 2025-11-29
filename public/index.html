@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZK-Passport: Age & Nationality Proof</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 700px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px 40px;
+      text-align: center;
+    }
+
+    .header h1 {
+      margin-bottom: 8px;
+      font-size: 28px;
+    }
+
+    .header p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    /* Main Tabs */
+    .main-tabs {
+      display: flex;
+      background: #f8f9fa;
+      border-bottom: 2px solid #dee2e6;
+    }
+
+    .main-tab {
+      flex: 1;
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 600;
+      color: #6c757d;
+      background: #f8f9fa;
+      border: none;
+      transition: all 0.3s;
+      font-size: 15px;
+    }
+
+    .main-tab:hover {
+      background: #e9ecef;
+    }
+
+    .main-tab.active {
+      background: white;
+      color: #667eea;
+      border-bottom: 3px solid #667eea;
+    }
+
+    /* Sub Tabs */
+    .sub-tabs {
+      display: flex;
+      background: #fff;
+      border-bottom: 1px solid #e9ecef;
+      padding: 0 40px;
+    }
+
+    .sub-tab {
+      padding: 12px 20px;
+      cursor: pointer;
+      font-weight: 500;
+      color: #6c757d;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      transition: all 0.3s;
+      font-size: 14px;
+    }
+
+    .sub-tab:hover {
+      color: #667eea;
+    }
+
+    .sub-tab.active {
+      color: #667eea;
+      border-bottom: 2px solid #667eea;
+    }
+
+    /* Main Content Areas */
+    .main-content {
+      display: none;
+    }
+
+    .main-content.active {
+      display: block;
+    }
+
+    /* Sub Tab Content */
+    .tab-content {
+      display: none;
+      padding: 40px;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .section {
+      margin-bottom: 25px;
+    }
+
+    .section h2 {
+      color: #667eea;
+      font-size: 16px;
+      margin-bottom: 15px;
+      border-bottom: 2px solid #667eea;
+      padding-bottom: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      color: #333;
+      font-weight: 600;
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    /* Searchable Select Styling */
+    .country-select-wrapper {
+      position: relative;
+    }
+
+    .country-search {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .country-dropdown {
+      position: absolute;
+      width: 100%;
+      max-height: 200px;
+      overflow-y: auto;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      margin-top: 5px;
+      display: none;
+      z-index: 1000;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .country-dropdown.show {
+      display: block;
+    }
+
+    .country-option {
+      padding: 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .country-option:hover {
+      background: #f8f9fa;
+    }
+
+    .country-option.selected {
+      background: #e7f1ff;
+      color: #667eea;
+      font-weight: 600;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button.secondary {
+      background: #6c757d;
+      margin-top: 10px;
+    }
+
+    button.secondary:hover {
+      box-shadow: 0 10px 20px rgba(108, 117, 125, 0.3);
+    }
+
+    .result {
+      padding: 15px;
+      border-radius: 6px;
+      margin-top: 15px;
+      display: none;
+      font-size: 14px;
+    }
+
+    .result.show {
+      display: block;
+    }
+
+    .result.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .result.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .proof-box {
+      background: #f8f9fa;
+      padding: 12px;
+      border-radius: 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      max-height: 200px;
+      overflow-y: auto;
+      margin-top: 10px;
+      color: #333;
+      word-break: break-all;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      color: #667eea;
+      margin-top: 15px;
+    }
+
+    .spinner {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 10px;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: 'Courier New', monospace;
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .button-group button {
+      flex: 1;
+    }
+
+    /* Verification Result Boxes */
+    .verify-result-box {
+      margin-top: 20px;
+      display: none;
+    }
+
+    .verify-result-box.show {
+      display: block;
+    }
+
+    .verify-row {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 10px;
+    }
+
+    .verify-item {
+      flex: 1;
+      padding: 15px;
+      border-radius: 6px;
+      border: 2px solid;
+    }
+
+    .verify-item h3 {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      opacity: 0.8;
+    }
+
+    .verify-item p {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .verify-item.success {
+      background: #d4edda;
+      color: #155724;
+      border-color: #c3e6cb;
+    }
+
+    .verify-item.error {
+      background: #f8d7da;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+
+    .verify-item.warning {
+      background: #fff3cd;
+      color: #856404;
+      border-color: #ffeaa7;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1>🔐 ZK-Passport</h1>
+      <p>Prove your age or nationality without revealing sensitive data</p>
+    </div>
+
+    <!-- Main Tabs -->
+    <div class="main-tabs">
+      <button class="main-tab active" onclick="switchMainTab('generate')">🎫 Generate Proof</button>
+      <button class="main-tab" onclick="switchMainTab('verify')">✅ Verify Proof</button>
+    </div>
+
+    <!-- GENERATE PROOF TAB -->
+    <div id="generate-main-content" class="main-content active">
+      <!-- Sub Tabs -->
+      <div class="sub-tabs">
+        <button class="sub-tab active" onclick="switchSubTab('generate', 'age')">📅 Age Verification</button>
+        <button class="sub-tab" onclick="switchSubTab('generate', 'nationality')">🌍 Nationality Verification</button>
+      </div>
+
+      <!-- Age Generation Content -->
+      <div id="generate-age-content" class="tab-content active">
+        <div class="section">
+          <h2>📋 Your Birth Date (Private)</h2>
+          <div class="form-group">
+            <label>Select Date of Birth</label>
+            <input type="date" id="genBirthDate">
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>✅ Minimum Age Required</h2>
+          <div class="form-group">
+            <label>Minimum Age</label>
+            <input type="number" id="genMinAge" placeholder="18" value="18" min="1" max="120">
+          </div>
+        </div>
+
+        <button onclick="generateAgeProof()">Generate Age Proof</button>
+        <div class="loading" id="genAgeLoading">
+          <div class="spinner"></div>
+          Generating proof...
+        </div>
+        <div class="result" id="genAgeResult"></div>
+      </div>
+
+      <!-- Nationality Generation Content -->
+      <div id="generate-nationality-content" class="tab-content">
+        <div class="section">
+          <h2>🏳️ Your Actual Nationality (Private)</h2>
+          <div class="form-group">
+            <label>Select Your Country</label>
+            <div class="country-select-wrapper">
+              <input type="text" class="country-search" id="genActualCountrySearch" placeholder="Search country..."
+                autocomplete="off">
+              <div class="country-dropdown" id="genActualCountryDropdown"></div>
+            </div>
+            <input type="hidden" id="genActualCountry">
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>🎯 Required Nationality</h2>
+          <div class="form-group">
+            <label>Required Country</label>
+            <div class="country-select-wrapper">
+              <input type="text" class="country-search" id="genRequiredCountrySearch" placeholder="Search country..."
+                autocomplete="off">
+              <div class="country-dropdown" id="genRequiredCountryDropdown"></div>
+            </div>
+            <input type="hidden" id="genRequiredCountry">
+          </div>
+        </div>
+
+        <button onclick="generateNationalityProof()">Generate Nationality Proof</button>
+        <div class="loading" id="genNatLoading">
+          <div class="spinner"></div>
+          Generating proof...
+        </div>
+        <div class="result" id="genNatResult"></div>
+      </div>
+    </div>
+
+    <!-- VERIFY PROOF TAB -->
+    <div id="verify-main-content" class="main-content">
+      <!-- Sub Tabs -->
+      <div class="sub-tabs">
+        <button class="sub-tab active" onclick="switchSubTab('verify', 'age')">📅 Age Verification</button>
+        <button class="sub-tab" onclick="switchSubTab('verify', 'nationality')">🌍 Nationality Verification</button>
+      </div>
+
+      <!-- Age Verification Content -->
+      <div id="verify-age-content" class="tab-content active">
+        <div class="section">
+          <h2>📋 Paste Public Signals & Proof</h2>
+          <div class="form-group">
+            <label>Public Signals & Proof (JSON)</label>
+            <textarea id="verifyAgeData" placeholder='Paste the copied proof data here...'></textarea>
+          </div>
+        </div>
+
+        <div class="button-group">
+          <button onclick="verifyAgeProof()">Verify Age Proof</button>
+          <button class="secondary" onclick="pasteFromClipboard('verifyAgeData')">📋 Paste from Clipboard</button>
+        </div>
+        <div class="verify-result-box" id="verifyAgeResult">
+          <div class="verify-row">
+            <div class="verify-item" id="ageProofValidity">
+              <h3>Proof Validity</h3>
+              <p id="ageValidityText">-</p>
+            </div>
+            <div class="verify-item" id="ageRemarks">
+              <h3>Remarks</h3>
+              <p id="ageRemarksText">-</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nationality Verification Content -->
+      <div id="verify-nationality-content" class="tab-content">
+        <div class="section">
+          <h2>📋 Paste Public Signals & Proof</h2>
+          <div class="form-group">
+            <label>Public Signals & Proof (JSON)</label>
+            <textarea id="verifyNatData" placeholder='Paste the copied proof data here...'></textarea>
+          </div>
+        </div>
+
+        <div class="button-group">
+          <button onclick="verifyNationalityProof()">Verify Nationality Proof</button>
+          <button class="secondary" onclick="pasteFromClipboard('verifyNatData')">📋 Paste from Clipboard</button>
+        </div>
+        <div class="verify-result-box" id="verifyNatResult">
+          <div class="verify-row">
+            <div class="verify-item" id="natProofValidity">
+              <h3>Proof Validity</h3>
+              <p id="natValidityText">-</p>
+            </div>
+            <div class="verify-item" id="natRemarks">
+              <h3>Remarks</h3>
+              <p id="natRemarksText">-</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Country data (ISO 3166-1 numeric codes)
+    const countries = [
+      { name: "United States", code: 840 },
+      { name: "India", code: 356 },
+      { name: "United Kingdom", code: 826 },
+      { name: "Canada", code: 124 },
+      { name: "Australia", code: 36 },
+      { name: "Germany", code: 276 },
+      { name: "France", code: 250 },
+      { name: "Japan", code: 392 },
+      { name: "China", code: 156 },
+      { name: "Brazil", code: 76 },
+      { name: "Mexico", code: 484 },
+      { name: "Italy", code: 380 },
+      { name: "Spain", code: 724 },
+      { name: "South Korea", code: 410 },
+      { name: "Russia", code: 643 },
+      { name: "Netherlands", code: 528 },
+      { name: "Switzerland", code: 756 },
+      { name: "Sweden", code: 752 },
+      { name: "Norway", code: 578 },
+      { name: "Denmark", code: 208 },
+      { name: "Finland", code: 246 },
+      { name: "Poland", code: 616 },
+      { name: "Belgium", code: 56 },
+      { name: "Austria", code: 40 },
+      { name: "Ireland", code: 372 },
+      { name: "New Zealand", code: 554 },
+      { name: "Singapore", code: 702 },
+      { name: "South Africa", code: 710 },
+      { name: "Argentina", code: 32 },
+      { name: "Chile", code: 152 }
+    ].sort((a, b) => a.name.localeCompare(b.name));
+
+    // Store proof data
+    let currentProofData = {};
+
+    // Tab switching
+    function switchMainTab(tab) {
+      // Update tab buttons
+      document.querySelectorAll('.main-tab').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+
+      // Show/hide content
+      document.getElementById('generate-main-content').classList.toggle('active', tab === 'generate');
+      document.getElementById('verify-main-content').classList.toggle('active', tab === 'verify');
+    }
+
+    function switchSubTab(mainTab, subTab) {
+      const prefix = mainTab === 'generate' ? 'generate' : 'verify';
+
+      // Update sub-tab buttons
+      document.querySelectorAll(`#${prefix}-main-content .sub-tab`).forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+
+      // Show/hide content
+      document.getElementById(`${prefix}-age-content`).classList.toggle('active', subTab === 'age');
+      document.getElementById(`${prefix}-nationality-content`).classList.toggle('active', subTab === 'nationality');
+    }
+
+    // Initialize country dropdowns
+    function initCountryDropdown(searchId, dropdownId, hiddenId) {
+      const searchInput = document.getElementById(searchId);
+      const dropdown = document.getElementById(dropdownId);
+      const hiddenInput = document.getElementById(hiddenId);
+
+      // Populate dropdown
+      function populateDropdown(filter = '') {
+        const filtered = countries.filter(c =>
+          c.name.toLowerCase().includes(filter.toLowerCase())
+        );
+
+        dropdown.innerHTML = filtered.map(c =>
+          `<div class="country-option" data-code="${c.code}" data-name="${c.name}">
+            ${c.name} (${c.code})
+          </div>`
+        ).join('');
+
+        // Add click handlers
+        dropdown.querySelectorAll('.country-option').forEach(opt => {
+          opt.addEventListener('click', () => {
+            searchInput.value = opt.dataset.name;
+            hiddenInput.value = opt.dataset.code;
+            dropdown.classList.remove('show');
+          });
+        });
+      }
+
+      // Show dropdown on focus
+      searchInput.addEventListener('focus', () => {
+        populateDropdown(searchInput.value);
+        dropdown.classList.add('show');
+      });
+
+      // Filter on input
+      searchInput.addEventListener('input', () => {
+        populateDropdown(searchInput.value);
+        dropdown.classList.add('show');
+      });
+
+      // Hide dropdown when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.country-select-wrapper')) {
+          dropdown.classList.remove('show');
+        }
+      });
+
+      populateDropdown();
+    }
+
+    // Initialize all country dropdowns
+    initCountryDropdown('genActualCountrySearch', 'genActualCountryDropdown', 'genActualCountry');
+    initCountryDropdown('genRequiredCountrySearch', 'genRequiredCountryDropdown', 'genRequiredCountry');
+
+    // AGE PROOF GENERATION
+    async function generateAgeProof() {
+      const birthDateInput = document.getElementById('genBirthDate').value;
+      const minAgeInput = document.getElementById('genMinAge').value;
+
+      if (!birthDateInput) {
+        showResult('genAgeResult', 'Please select your birth date', 'error');
+        return;
+      }
+
+      const minAge = parseInt(minAgeInput);
+      if (!minAge || minAge < 1 || minAge > 120) {
+        showResult('genAgeResult', 'Please enter a valid minimum age (1-120)', 'error');
+        return;
+      }
+
+      const [birthYear, birthMonth, birthDay] = birthDateInput.split('-').map(num => parseInt(num, 10));
+
+      document.getElementById('genAgeLoading').style.display = 'block';
+      document.getElementById('genAgeResult').innerHTML = '';
+
+      try {
+        const response = await fetch('/generate-proof', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ birthYear, birthMonth, birthDay, minAge })
+        });
+
+        const data = await response.json();
+        document.getElementById('genAgeLoading').style.display = 'none';
+
+        if (data.success) {
+          currentProofData.age = { proof: data.proof, publicSignals: data.publicSignals };
+
+          const resultHtml = `
+            <strong>✅ Age Proof Generated Successfully!</strong><br>
+            <strong>Public Signals:</strong>
+            <div class="proof-box">${JSON.stringify(data.publicSignals, null, 2)}</div>
+            <button onclick="copyProofToClipboard('age')" style="margin-top: 10px;">📋 Copy Proof to Clipboard</button>
+            <small style="color: #666; margin-top: 10px; display: block;">Your birth date is hidden in the proof. Share the copied data for verification.</small>
+          `;
+
+          showResult('genAgeResult', resultHtml, 'success');
+        } else {
+          showResult('genAgeResult', 'Error: ' + data.error, 'error');
+        }
+      } catch (error) {
+        document.getElementById('genAgeLoading').style.display = 'none';
+        showResult('genAgeResult', 'Error: ' + error.message, 'error');
+      }
+    }
+
+    // NATIONALITY PROOF GENERATION
+    async function generateNationalityProof() {
+      const actualCountryCode = document.getElementById('genActualCountry').value;
+      const requiredCountryCode = document.getElementById('genRequiredCountry').value;
+
+      if (!actualCountryCode) {
+        showResult('genNatResult', 'Please select your actual country', 'error');
+        return;
+      }
+
+      if (!requiredCountryCode) {
+        showResult('genNatResult', 'Please select the required country', 'error');
+        return;
+      }
+
+      document.getElementById('genNatLoading').style.display = 'block';
+      document.getElementById('genNatResult').innerHTML = '';
+
+      try {
+        const response = await fetch('/generate-nationality-proof', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ actualCountryCode, requiredCountryCode })
+        });
+
+        const data = await response.json();
+        document.getElementById('genNatLoading').style.display = 'none';
+
+        if (data.success) {
+          currentProofData.nationality = { proof: data.proof, publicSignals: data.publicSignals };
+
+          const resultHtml = `
+            <strong>✅ Nationality Proof Generated Successfully!</strong><br>
+            <strong>Public Signals:</strong>
+            <div class="proof-box">${JSON.stringify(data.publicSignals, null, 2)}</div>
+            <button onclick="copyProofToClipboard('nationality')" style="margin-top: 10px;">📋 Copy Proof to Clipboard</button>
+            <small style="color: #666; margin-top: 10px; display: block;">Your actual country is hidden. Share the copied data for verification.</small>
+          `;
+
+          showResult('genNatResult', resultHtml, 'success');
+        } else {
+          showResult('genNatResult', 'Error: ' + data.error, 'error');
+        }
+      } catch (error) {
+        document.getElementById('genNatLoading').style.display = 'none';
+        showResult('genNatResult', 'Error: ' + error.message, 'error');
+      }
+    }
+
+    // VERIFY AGE PROOF
+    async function verifyAgeProof() {
+      const dataInput = document.getElementById('verifyAgeData').value.trim();
+
+      if (!dataInput) {
+        showResult('genAgeResult', 'Please paste the proof data', 'error');
+        return;
+      }
+
+      try {
+        const { proof, publicSignals } = JSON.parse(dataInput);
+
+        const response = await fetch('/verify-proof', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ proof, publicSignals })
+        });
+
+        const data = await response.json();
+
+        // Show result box
+        document.getElementById('verifyAgeResult').classList.add('show');
+
+        if (data.verified) {
+          // Cryptographic proof is valid
+          document.getElementById('ageProofValidity').className = 'verify-item success';
+          document.getElementById('ageValidityText').textContent = '✅ Cryptographically Valid';
+
+          // Check if they meet the age requirement
+          const isOldEnough = publicSignals[0] === '1' || publicSignals[0] === 1;
+          if (isOldEnough) {
+            document.getElementById('ageRemarks').className = 'verify-item success';
+            document.getElementById('ageRemarksText').textContent = '✅ Meets age requirement';
+          } else {
+            document.getElementById('ageRemarks').className = 'verify-item warning';
+            document.getElementById('ageRemarksText').textContent = '⚠️ Does not meet age requirement';
+          }
+        } else {
+          // Cryptographic proof is invalid
+          document.getElementById('ageProofValidity').className = 'verify-item error';
+          document.getElementById('ageValidityText').textContent = '❌ Invalid Proof';
+          document.getElementById('ageRemarks').className = 'verify-item error';
+          document.getElementById('ageRemarksText').textContent = data.error || 'Verification failed';
+        }
+      } catch (error) {
+        document.getElementById('verifyAgeResult').classList.add('show');
+        document.getElementById('ageProofValidity').className = 'verify-item error';
+        document.getElementById('ageValidityText').textContent = '❌ Error';
+        document.getElementById('ageRemarks').className = 'verify-item error';
+        document.getElementById('ageRemarksText').textContent = 'Invalid proof format: ' + error.message;
+      }
+    }
+
+    // VERIFY NATIONALITY PROOF
+    async function verifyNationalityProof() {
+      const dataInput = document.getElementById('verifyNatData').value.trim();
+
+      if (!dataInput) {
+        showResult('genNatResult', 'Please paste the proof data', 'error');
+        return;
+      }
+
+      try {
+        const { proof, publicSignals } = JSON.parse(dataInput);
+
+        const response = await fetch('/verify-nationality-proof', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ proof, publicSignals })
+        });
+
+        const data = await response.json();
+
+        // Show result box
+        document.getElementById('verifyNatResult').classList.add('show');
+
+        if (data.verified) {
+          // Cryptographic proof is valid
+          document.getElementById('natProofValidity').className = 'verify-item success';
+          document.getElementById('natValidityText').textContent = '✅ Cryptographically Valid';
+
+          // Check if nationality matches
+          const isValidNationality = publicSignals[0] === '1' || publicSignals[0] === 1;
+          const requiredCountryCode = publicSignals[1];
+          const countryName = countries.find(c => c.code == requiredCountryCode)?.name || `Country ${requiredCountryCode}`;
+
+          if (isValidNationality) {
+            document.getElementById('natRemarks').className = 'verify-item success';
+            document.getElementById('natRemarksText').textContent = `✅ Nationality matches: ${countryName}`;
+          } else {
+            document.getElementById('natRemarks').className = 'verify-item warning';
+            document.getElementById('natRemarksText').textContent = `⚠️ Not from required country: ${countryName}`;
+          }
+        } else {
+          // Cryptographic proof is invalid
+          document.getElementById('natProofValidity').className = 'verify-item error';
+          document.getElementById('natValidityText').textContent = '❌ Invalid Proof';
+          document.getElementById('natRemarks').className = 'verify-item error';
+          document.getElementById('natRemarksText').textContent = data.error || 'Verification failed';
+        }
+      } catch (error) {
+        document.getElementById('verifyNatResult').classList.add('show');
+        document.getElementById('natProofValidity').className = 'verify-item error';
+        document.getElementById('natValidityText').textContent = '❌ Error';
+        document.getElementById('natRemarks').className = 'verify-item error';
+        document.getElementById('natRemarksText').textContent = 'Invalid proof format: ' + error.message;
+      }
+    }
+
+    // COPY TO CLIPBOARD
+    async function copyProofToClipboard(type) {
+      const data = currentProofData[type];
+      if (!data) {
+        alert('No proof data to copy');
+        return;
+      }
+
+      const textToCopy = JSON.stringify(data, null, 2);
+
+      try {
+        await navigator.clipboard.writeText(textToCopy);
+        alert('✅ Proof copied to clipboard! You can now paste it in the Verify tab.');
+      } catch (error) {
+        // Fallback for older browsers
+        const textarea = document.createElement('textarea');
+        textarea.value = textToCopy;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        alert('✅ Proof copied to clipboard! You can now paste it in the Verify tab.');
+      }
+    }
+
+    // PASTE FROM CLIPBOARD
+    async function pasteFromClipboard(textareaId) {
+      try {
+        const text = await navigator.clipboard.readText();
+        document.getElementById(textareaId).value = text;
+        alert('✅ Pasted from clipboard!');
+      } catch (error) {
+        alert('❌ Could not read from clipboard. Please paste manually (Ctrl+V / Cmd+V).');
+      }
+    }
+
+    // UTILITY
+    function showResult(elementId, message, type) {
+      const element = document.getElementById(elementId);
+      element.innerHTML = message;
+      element.className = `result show ${type}`;
+    }
+  </script>
+</body>
+
+</html>

@@ -1,8 +1,9 @@
 pragma circom 2.0.0;
 
-include "node_modules/circomlib/circuits/comparators.circom";
+include "circomlib/circuits/comparators.circom";
 
 template AgeVerification() {
+
     // Private inputs (not revealed)
     signal input birthYear;
     signal input birthMonth;
@@ -17,25 +18,23 @@ template AgeVerification() {
     // Output: 1 if age >= minAge, 0 otherwise
     signal output isOldEnough;
     
-    // Calculate age in years
-    signal ageYears;
-    ageYears <== currentYear - birthYear;
-    
-    // Check if birthday has passed this year
-    component monthCheck = GreaterEqThan(8);
-    monthCheck.in[0] <== currentMonth;
-    monthCheck.in[1] <== birthMonth;
-    
-    component dayCheck = GreaterEqThan(8);
-    dayCheck.in[0] <== currentDay;
-    dayCheck.in[1] <== birthDay;
-    
-    // Age verification logic
-    component ageCheck = GreaterEqThan(8);
-    ageCheck.in[0] <== ageYears;
-    ageCheck.in[1] <== minAge;
-    
+    // 1. Calculate limit date (when prover turns minAge)
+    signal limitDate;
+    limitDate <== (birthYear + minAge) * 10000 + birthMonth * 100 + birthDay;
+
+    // 2. Calculate current date
+    signal currentDate;
+    currentDate <== currentYear * 10000 + currentMonth * 100 + currentDay;
+
+    // 3. Check if currentDate >= limitDate
+    component ageCheck = GreaterEqThan(32); // 32 bits is enough for date integer (e.g. 20250101)
+    ageCheck.in[0] <== currentDate;
+    ageCheck.in[1] <== limitDate;
+
     isOldEnough <== ageCheck.out;
+    
+    // Add constraint to ensure output is strictly binary (0 or 1)
+    isOldEnough * (1 - isOldEnough) === 0;
 }
 
 component main {public [currentYear, currentMonth, currentDay, minAge]} = AgeVerification();

@@ -13,11 +13,21 @@
   "license": "ISC",
   "author": "abhinav singh",
   "type": "commonjs",
-  "main": "index.js",
+  "main": "server.js",
   "directories": {
     "test": "test"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "demo1": "node test/demo1_basic_verification.js",
+    "demo2": "node test/demo2_edge_cases.js",
+    "demo3": "node test/demo3_security_features.js",
+    "demo:all": "npm run demo1 && npm run demo2 && npm run demo3"
+  },
+  "dependencies": {
+    "axios": "^1.13.2",
+    "circomlib": "^2.0.5",
+    "express": "^5.1.0",
+    "snarkjs": "^0.7.5"
   }
 }
